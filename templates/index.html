@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>OpenCV Video Stream</title>
+</head>
+<link rel="stylesheet" href="styles.css">
+
+<body>
+    <div class="img-container">
+        <div>
+            <h1>Normal Video Feed</h1>
+            <img src="{{ url_for('video_normal') }}" width="320" height="240">
+        </div>
+        <div>
+            <h1>MediaPipe Video Feed</h1>
+            <img src="{{ url_for('video_mediapipe') }}" width="320" height="240">
+        </div>
+    </div>
+    <div id="displayArea">Stored Classes will appear here</div>
+    <h1>Word Sound Player</h1>
+    <button id="playButton">Play Word Sound</button>
+    <audio id="wordAudio" controls style="display: none;"></audio>
+    <button onclick="translateText()">Translate</button>
+    <p id="translatedText">Translated text will appear here.</p>
+    <button id="describeButton" onclick="describe()">Describe</button>
+    <img id="searchImage"  style="max-width: 100%; height: auto;">
+    <pre id="report">Report will appear here.</pre>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("Document loaded. Event listener attached.");
+            document.addEventListener('keydown', event => {
+                console.log("Key pressed:", event.key); // Debugging line to confirm keypress detection
+                if (event.key === 'c' || event.key === 'C') {
+                    console.log("C pressed. Attempting to store class name."); // Debugging line
+                    fetch('/store_class_name', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({}) // Sending an empty body. Adjust if your Flask expects something here.
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log("Store response:", data); // Debugging line to inspect the response
+                            // Fetch and display the updated list
+                            fetch('/get_stored_class_names')
+                                .then(response => response.json())
+                                .then(data => {
+                                    const displayArea = document.getElementById('displayArea');
+                                    const classNames = data.join('');
+                                    displayArea.innerHTML = classNames;
+                                    console.log("Display updated:", classNames); // Debugging line
+                                });
+                        })
+                        .catch(error => console.error('Error storing class name:', error)); // Catch and log any errors
+                } else if (event.key === 'r' || event.key === 'R') {
+                    console.log("R pressed. Attempting to clear stored class names.");
+                    fetch('/clear_stored_class_names', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({})
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log("Clear response:", data);
+                            fetch('/get_stored_class_names')
+                                .then(response => response.json())
+                                .then(data => {
+                                    const displayArea = document.getElementById('displayArea');
+                                    const classNames = data.join('');
+                                    displayArea.innerHTML = classNames;
+                                    console.log("Display updated:", classNames);
+                                });
+                        })
+                        .catch(error => console.error('Error clearing class names:', error));
+                }
+                else if (event.key === 'Backspace'){
+                    console.log("C pressed. Attempting to store class name."); // Debugging line
+                    fetch('/backspace', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({}) // Sending an empty body. Adjust if your Flask expects something here.
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log("Store response:", data); // Debugging line to inspect the response
+                            // Fetch and display the updated list
+                            fetch('/get_stored_class_names')
+                                .then(response => response.json())
+                                .then(data => {
+                                    const displayArea = document.getElementById('displayArea');
+                                    const classNames = data.join('');
+                                    displayArea.innerHTML = classNames;
+                                    console.log("Display updated:", classNames); // Debugging line
+                                });
+                        })
+                        .catch(error => console.error('Error storing class name:', error)); // Catch and log any errors
+                }
+            });
+        });
+
+
+        document.getElementById('playButton').addEventListener('click', function () {
+            fetch('/play_word', {
+                method: 'POST'
+            }).then(response => response.blob())
+                .then(blob => {
+                    var url = URL.createObjectURL(blob);
+                    var audio = document.getElementById('wordAudio');
+                    audio.src = url;
+                    audio.play();
+                });
+        });
+
+
+        function translateText() {
+            const predefinedText = "Hello World";
+            fetch('/translate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ text: predefinedText }),
+            })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('translatedText').innerText = data.translated;
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+
+        function describe() {
+            fetch('/describe', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({}),
+            }).then(response => response.json())
+                .then(data => {
+                    // Update the description paragraph with the fetched data
+                    // document.getElementById('description').innerText = JSON.stringify(data);
+                    console.log(data.image_urls)
+                    // var searchImage = document.getElementById("searchImage");
+                    // if (!searchImage || searchImage.src.trim() === "") {
+                    //     searchImage.style.display = "none";
+                    // }
+                    // var report = document.getElementById("report");
+                    // if (!report || report.innerText.trim() === "") {
+                    //     report.style.display = "none";
+                    // }
+                    // Get image and report data
+                    var imageData = data.image_urls;
+                    var reportData = data.reports;
+
+                    // Update image source if data exists
+                    var searchImage = document.getElementById("searchImage");
+                    if (imageData && imageData.trim() !== "") {
+                        searchImage.src = imageData;
+                    } else {
+                        searchImage.style.display = "none";
+                    }
+
+                    // Update report text if data exists
+                    var report = document.getElementById("report");
+                    if (reportData && reportData.trim() !== "") {
+                        report.innerText = reportData;
+                    } else {
+                        report.style.display = "none";
+                    }
+
+                    // document.getElementById('searchImage').src = data.image_urls;
+                    // document.getElementById('report').innerText = data.reports;
+                }).catch(error => console.error('Error:', error));
+        }
+
+    </script>
+
+
+
+</body>
+
+</html>

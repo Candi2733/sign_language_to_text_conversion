@@ -1,0 +1,21 @@
+~python version 3.11.8
+~python -m venv myvenv
+~myvenv\Scripts\activate
+~python app.py
+
+
+
+Api key:
+
+unsplash image : 1nGeZVb8pXx3E2mRrZqyGiAsKfsH-oyJ_1dAprhvOWw
+google gemini :AIzaSyB2LBlU1icel_vqXvVgbzb2wGMpSWXaKBU
+
+using gpu:
+~pip install tensorflow-gpu
+create sample.py 
+{  
+	import tensorflow as tf
+   	print("Num GPUs Available: ", len(tf.config.experimental.list_physical_devices('GPU')))
+}
+
+verifing it runing in gpu or cpu
