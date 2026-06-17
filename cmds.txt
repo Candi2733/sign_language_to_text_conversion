@@ -7,8 +7,8 @@
 
 Api key:
 
-unsplash image : 1nGeZVb8pXx3E2mRrZqyGiAsKfsH-oyJ_1dAprhvOWw
-google gemini :AIzaSyB2LBlU1icel_vqXvVgbzb2wGMpSWXaKBU
+unsplash image : 
+google gemini :
 
 using gpu:
 ~pip install tensorflow-gpu
